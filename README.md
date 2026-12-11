@@ -38,6 +38,7 @@ More detail:
 
 - When Obsidian starts, and when you change its settings, the plugin looks for the VoxCarrel app. It runs the Mac's own `plutil` to read the app's identifier from its `Info.plist`, and asks the helper for its version.
 - The helper reads the library VoxCarrel last had open, or the folder named in the "Library folder" setting.
+- The helper also reads VoxCarrel's own settings and licence (to tell which library was last open and whether Pro is unlocked) and, for search, the transcripts VoxCarrel keeps outside the library folder.
 - "Open in VoxCarrel", "Up next" and transcript results open `voxcarrel://` links, which the VoxCarrel app handles.
 - Two links, voxcarrel.com and its trial page, open in your browser only when you click them.
 
@@ -60,7 +61,7 @@ The number is the book's id in VoxCarrel. Run the command "Link this note to a b
 - Show the book card
 - Link this note to a book
 - Insert a link to a book (puts a Markdown link at the cursor that opens the book in VoxCarrel, and replaces any text you have selected)
-- Open this note's book in VoxCarrel
+- Open this note's book in the app
 
 The ribbon has a book icon that shows the card.
 

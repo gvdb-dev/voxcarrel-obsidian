@@ -1,5 +1,6 @@
 // Stand-in for voxcarrel-mcp in tests. Behaviour is chosen with FAKE_MODE:
 // good, slow (never answers), dies (exits after half a line), nonsense (prints "not json"),
+// exit2 (one-shot: exits 2 silently), split (session: answers in two chunks), transcriptdies (library: exits when asked for search_transcripts),
 // error (prints a helper error and exits 1), toolerror, rpcerror and initerror (session only).
 // FAKE_LIBRARY=1 makes it answer like the app (books, highlights, series, transcripts); FAKE_MODE=notranscript, nothingtranscribed,
 // transcriptsoff or locked then refuse search_transcripts with the app's sentence. FAKE_PIDFILE, when set, receives this process id.
@@ -42,6 +43,7 @@ function libraryOneShot() {
 
 function libraryTool(name, args) {
   if (name === "book_highlights") {
+    if (args.id === 5) return { book: "Five", count: 3, highlights: [{ text: "", note: "only a note", from: "Kindle" }, { text: "", from: "Kindle" }, { text: "real" }] };
     if (args.id === 4) return { book: "Fourth", count: 1, highlights: [{ text: "Another passage in four", from: "Kindle" }] };
     return { book: "Third", count: 2, highlights: [{ text: "First passage", from: "Kindle", note: "my note" }, { text: "Second passage", from: "Audible" }] };
   }
@@ -76,6 +78,7 @@ if (mode === "slow") {
   setInterval(() => {}, 1000);
 } else if (oneShot) {
   if (mode === "dies") dieHalfway();
+  else if (mode === "exit2") process.exit(2);
   else if (mode === "nonsense") line("not json", () => process.exit(0));
   else if (mode === "error") line('{"error":"x","code":"no_such_book"}', () => process.exit(1));
   else if (process.env.FAKE_LIBRARY) {
@@ -95,6 +98,13 @@ if (mode === "slow") {
       return;
     }
     if (mode === "dies") return dieHalfway();
+    if (mode === "split") {
+      const whole = JSON.stringify({ jsonrpc: "2.0", id: msg.id, result: { content: [{ type: "text", text: JSON.stringify({ pid: process.pid, tool: msg.params.name, arguments: msg.params.arguments }) }], isError: false } });
+      const cut = Math.floor(whole.length / 2);
+      process.stdout.write(whole.slice(0, cut));
+      setTimeout(() => process.stdout.write(whole.slice(cut) + "\n"), 60);
+      return;
+    }
     if (mode === "nonsense") return line("not json");
     if (mode === "rpcerror") return line(JSON.stringify({ jsonrpc: "2.0", id: msg.id, error: { code: -32601, message: "no such tool" } }));
     if (mode === "toolerror") return line(JSON.stringify({ jsonrpc: "2.0", id: msg.id, result: { content: [{ type: "text", text: "book not found" }], isError: true } }));
@@ -105,6 +115,7 @@ if (mode === "slow") {
         transcriptsoff: "The owner has not turned on transcripts for assistants. It is a switch in VoxCarrel, under Settings > Highlights.",
         locked: "Transcripts are part of VoxCarrel Pro, and no licence on this Mac unlocks them.",
       };
+      if (mode === "transcriptdies" && msg.params.name === "search_transcripts") return process.exit(1);
       if (refusals[mode] && msg.params.name === "search_transcripts") {
         return line(JSON.stringify({ jsonrpc: "2.0", id: msg.id, result: { content: [{ type: "text", text: refusals[mode] }], isError: true } }));
       }

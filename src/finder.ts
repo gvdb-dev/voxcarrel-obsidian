@@ -38,6 +38,12 @@ function parse(v: string): number[] | null {
   return v.split(".").map(Number);
 }
 
+/** A leading `~/` (or a bare `~`) becomes the home folder. Anything else is returned as given. */
+export function expandHome(path: string, home: string): string {
+  if (path === "~") return home;
+  return path.startsWith("~/") ? home + path.slice(1) : path;
+}
+
 /** Looks for VoxCarrel in the setting path, then the system and user Applications folders. */
 export async function findApp(
   settingPath: string,
@@ -46,7 +52,7 @@ export async function findApp(
   exists: (p: string) => boolean,
 ): Promise<Found> {
   const candidates: string[] = [];
-  if (settingPath !== "") candidates.push(settingPath);
+  if (settingPath !== "") candidates.push(expandHome(settingPath, home));
   candidates.push("/Applications/VoxCarrel.app", `${home}/Applications/VoxCarrel.app`);
 
   let tooOld: Found | null = null;

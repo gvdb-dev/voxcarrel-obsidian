@@ -117,7 +117,21 @@ describe("once", () => {
   });
 });
 
+describe("once, silent exit", () => {
+  it("rejects died when the program exits with 2 and prints nothing", async () => {
+    process.env.FAKE_MODE = "exit2";
+    expect((await rejection(once(fake, ["--find", "a"]))).code).toBe("died");
+  });
+});
+
 describe("Session", () => {
+  it("joins one answer line that arrives in two chunks", async () => {
+    process.env.FAKE_MODE = "split";
+    const s = session();
+    const a = (await s.call("t", { n: 1 })) as { tool: string };
+    expect(a.tool).toBe("t");
+  });
+
   it("serves two calls from one process", async () => {
     process.env.FAKE_MODE = "good";
     const s = session();

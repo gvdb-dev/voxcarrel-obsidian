@@ -3,7 +3,7 @@ import { existsSync } from "fs";
 import { homedir } from "os";
 import { CardView, VIEW_TYPE, type CardHost, type ProDrawer } from "./card";
 import { registerCommands, linkNote } from "./commands";
-import { execRun, findApp, type Found } from "./finder";
+import { execRun, expandHome, findApp, type Found } from "./finder";
 import { Library } from "./library";
 import { createProDrawer } from "./pro-card";
 import { DEFAULT_SETTINGS, VoxCarrelSettingTab, type VoxCarrelSettings } from "./settings";
@@ -63,11 +63,11 @@ export default class VoxCarrelPlugin extends Plugin implements CardHost {
     if (mine !== this.generation) return;
     this.lib?.stop();
     this.foundApp = found;
-    this.lib = found.kind === "ok" ? new Library(found.helper, this.settings.libraryFolder) : null;
+    this.lib = found.kind === "ok" ? new Library(found.helper, expandHome(this.settings.libraryFolder, homedir())) : null;
     this.redrawCards();
   }
 
-  /** Redraws every open card. Task 8 can call this after changing `drawPro`. */
+  /** Redraws every open card, for example after the app is found again. */
   redrawCards(): void {
     for (const leaf of this.app.workspace.getLeavesOfType(VIEW_TYPE)) {
       if (leaf.view instanceof CardView) void leaf.view.redraw();
