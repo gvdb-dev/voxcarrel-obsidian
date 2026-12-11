@@ -5,8 +5,11 @@ describe("bookIdOf", () => {
   it("reads a whole number above zero", () => {
     expect(bookIdOf({ voxcarrel_book: 12 })).toBe(12);
   });
+  it("takes 12.0, which is 12", () => {
+    expect(bookIdOf({ voxcarrel_book: 12.0 })).toBe(12);
+  });
   it("gives null for anything else", () => {
-    for (const v of ["12", "abc", [12], 1.5, 0, -3, null, undefined, NaN, Infinity]) {
+    for (const v of ["12", "abc", [12], 1.5, 0, -3, null, undefined, NaN, Infinity, true, Number.MAX_SAFE_INTEGER + 1]) {
       expect(bookIdOf({ voxcarrel_book: v })).toBeNull();
     }
     expect(bookIdOf({})).toBeNull();
@@ -26,7 +29,27 @@ describe("bookLink", () => {
   });
 });
 
+describe("bookLink with awkward titles", () => {
+  const target = (id: number) => `](voxcarrel://book/${id})`;
+  it("collapses line breaks to a space", () => {
+    expect(bookLink({ id: 1, title: "A\n\nB\r\nC" })).toBe("[A B C](voxcarrel://book/1)");
+  });
+  it("escapes backticks", () => {
+    expect(bookLink({ id: 1, title: "a`b" })).toBe("[a\\`b](voxcarrel://book/1)");
+  });
+  it("keeps a parenthesis and a fake link target inside one link", () => {
+    expect(bookLink({ id: 5, title: "x)y" })).toBe("[x)y](voxcarrel://book/5)");
+    const t = "x](javascript:alert(1))";
+    const out = bookLink({ id: 5, title: t });
+    expect(out).toBe("[x\\](javascript:alert(1))](voxcarrel://book/5)");
+    expect(out.endsWith(target(5))).toBe(true);
+  });
+});
+
 describe("quote", () => {
+  it("keeps a title with line breaks on the last quoted line", () => {
+    expect(quote("t", "A\n# heading\r\nB")).toBe("> t\n> (A # heading B)");
+  });
   it("keeps every line in the blockquote and ends with the title", () => {
     expect(quote("one\ntwo\n\n# three", "Dune")).toBe("> one\n> two\n> \n> # three\n> (Dune)");
   });

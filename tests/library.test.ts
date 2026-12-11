@@ -79,23 +79,41 @@ describe("Library Pro questions", () => {
     ]);
   });
 
-  it("searchInBook keeps only this book's highlights", async () => {
-    const hits = await lib().searchInBook(3, "passage", false);
-    expect(hits).toEqual([{ text: "Highlight in three", source: "highlight" }]);
+  it("searchInBook matches every word in the text or note, ignoring case", async () => {
+    const l = lib();
+    expect(await l.searchInBook(3, "PASSAGE first", false)).toEqual([{ text: "First passage", source: "highlight" }]);
+    expect(await l.searchInBook(3, "My NOTE", false)).toEqual([{ text: "First passage", source: "highlight" }]);
+    expect(await l.searchInBook(3, "passage missing", false)).toEqual([]);
+  });
+
+  it("searchInBook does not return another book's highlights", async () => {
+    const l = lib();
+    const hits = await l.searchInBook(3, "another", false);
+    expect(hits).toEqual([]);
+    expect((await l.searchInBook(4, "another", false)).map((h) => h.text)).toEqual(["Another passage in four"]);
   });
 
   it("searchInBook adds transcript hits for this book only", async () => {
-    const hits = await lib().searchInBook(3, "passage", true);
+    const hits = await lib().searchInBook(3, "first", true);
     expect(hits).toEqual([
-      { text: "Highlight in three", source: "highlight" },
+      { text: "First passage", source: "highlight" },
       { text: "Spoken in three", time: "1:02:03", source: "transcript" },
     ]);
   });
 
-  it("a book with no transcript gives its highlight hits only", async () => {
-    process.env.FAKE_MODE = "notranscript";
-    const hits = await lib().searchInBook(3, "passage", true);
-    expect(hits.map((h) => h.source)).toEqual(["highlight"]);
+  it("no transcript for the book, or none at all, gives highlight hits only", async () => {
+    for (const mode of ["notranscript", "nothingtranscribed"]) {
+      process.env.FAKE_MODE = mode;
+      const hits = await lib().searchInBook(3, "first", true);
+      expect(hits.map((h) => h.source)).toEqual(["highlight"]);
+    }
+  });
+
+  it("other transcript refusals surface", async () => {
+    for (const mode of ["transcriptsoff", "locked"]) {
+      process.env.FAKE_MODE = mode;
+      await expect(lib().searchInBook(3, "first", true)).rejects.toBeInstanceOf(HelperError);
+    }
   });
 
   it("upNext picks the next unfinished book", async () => {

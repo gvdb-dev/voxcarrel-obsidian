@@ -32,7 +32,14 @@ export interface Hit {
 
 /** The status text the app gives a finished book (LibraryAnswers.status). */
 const FINISHED = "finished";
-/** The most results the app ever gives; asked for so that filtering by book leaves nothing out. */
+/**
+ * Stable fragments of the two sentences the app gives (as an error answer) when there is no
+ * transcript to search: AssistantServer.swift "The library has no transcript for a book with the id N"
+ * and AssistantServer.noTranscripts "Nothing in this library has been transcribed yet". Both mean
+ * "no hits", unlike the other refusals (transcripts off, locked, no library, unreadable).
+ */
+const NO_TRANSCRIPT = ["has no transcript for a book", "has been transcribed yet"];
+/** The most results the app gives for one question. */
 const MOST_RESULTS = 200;
 
 type Obj = Record<string, unknown>;
@@ -139,24 +146,25 @@ export class Library {
 
   /**
    * Highlights (and, when asked, transcript passages) of one book that match the words.
-   * search_highlights has no book argument and names the book as "book_id", so it is
-   * asked for the most results and filtered here. search_transcripts takes "id" and is
-   * filtered on "bookId" as well.
+   * The book's own highlights are asked for and matched here: a highlight matches when every
+   * word is found, ignoring case, in its text or its note. Transcript passages come from
+   * search_transcripts for this book and are filtered on "bookId" as well.
    */
   async searchInBook(id: number, words: string, transcripts: boolean): Promise<Hit[]> {
-    const hits: Hit[] = [];
-    const found = obj(await this.tool("search_highlights", { query: words, limit: MOST_RESULTS }));
-    for (const h of list(found.highlights)) {
-      if (h.book_id !== id || typeof h.text !== "string") continue;
-      hits.push({ text: h.text, source: "highlight" });
-    }
+    const wanted = words.toLowerCase().split(/\s+/).filter((w) => w !== "");
+    const hits: Hit[] = (await this.highlights(id))
+      .filter((h) => {
+        const hay = `${h.text} ${h.note ?? ""}`.toLowerCase();
+        return wanted.every((w) => hay.includes(w));
+      })
+      .map((h) => ({ text: h.text, source: "highlight" as const }));
     if (transcripts) {
       let said: Obj | null = null;
       try {
         said = obj(await this.tool("search_transcripts", { query: words, id, limit: 25 }));
       } catch (e) {
-        // A book that has no transcript is an answer, not a failure: keep the highlights.
-        if (!(e instanceof HelperError && e.code === "bad_request")) throw e;
+        // A book with no transcript, or a library with none, is an answer; anything else is not.
+        if (!(e instanceof HelperError && e.code === "bad_request" && NO_TRANSCRIPT.some((f) => e.message.includes(f)))) throw e;
       }
       for (const p of list(said?.passages)) {
         if (p.bookId !== id || typeof p.passage !== "string") continue;

@@ -1,8 +1,8 @@
 // Stand-in for voxcarrel-mcp in tests. Behaviour is chosen with FAKE_MODE:
 // good, slow (never answers), dies (exits after half a line), nonsense (prints "not json"),
 // error (prints a helper error and exits 1), toolerror, rpcerror and initerror (session only).
-// FAKE_LIBRARY=1 makes it answer like the app (books, highlights, series, transcripts); FAKE_MODE=notranscript
-// then refuses search_transcripts. FAKE_PIDFILE, when set, receives this process id.
+// FAKE_LIBRARY=1 makes it answer like the app (books, highlights, series, transcripts); FAKE_MODE=notranscript, nothingtranscribed,
+// transcriptsoff or locked then refuse search_transcripts with the app's sentence. FAKE_PIDFILE, when set, receives this process id.
 import { writeFileSync } from "node:fs";
 import { createInterface } from "node:readline";
 
@@ -42,16 +42,8 @@ function libraryOneShot() {
 
 function libraryTool(name, args) {
   if (name === "book_highlights") {
+    if (args.id === 4) return { book: "Fourth", count: 1, highlights: [{ text: "Another passage in four", from: "Kindle" }] };
     return { book: "Third", count: 2, highlights: [{ text: "First passage", from: "Kindle", note: "my note" }, { text: "Second passage", from: "Audible" }] };
-  }
-  if (name === "search_highlights") {
-    return {
-      count: 2,
-      highlights: [
-        { text: "Highlight in three", from: "Kindle", book_id: 3, book: "Third" },
-        { text: "Highlight in four", from: "Kindle", book_id: 4, book: "Fourth" },
-      ],
-    };
   }
   if (name === "search_transcripts") {
     // The app honours "id"; this one does not, so the client's own filter is tested.
@@ -107,8 +99,14 @@ if (mode === "slow") {
     if (mode === "rpcerror") return line(JSON.stringify({ jsonrpc: "2.0", id: msg.id, error: { code: -32601, message: "no such tool" } }));
     if (mode === "toolerror") return line(JSON.stringify({ jsonrpc: "2.0", id: msg.id, result: { content: [{ type: "text", text: "book not found" }], isError: true } }));
     if (process.env.FAKE_LIBRARY) {
-      if (mode === "notranscript" && msg.params.name === "search_transcripts") {
-        return line(JSON.stringify({ jsonrpc: "2.0", id: msg.id, result: { content: [{ type: "text", text: "The library has no transcript for a book with the id 3." }], isError: true } }));
+      const refusals = {
+        notranscript: "The library has no transcript for a book with the id 3. Use search_transcripts to see what is transcribed.",
+        nothingtranscribed: "Nothing in this library has been transcribed yet. The owner can transcribe audiobooks in VoxCarrel.",
+        transcriptsoff: "The owner has not turned on transcripts for assistants. It is a switch in VoxCarrel, under Settings > Highlights.",
+        locked: "Transcripts are part of VoxCarrel Pro, and no licence on this Mac unlocks them.",
+      };
+      if (refusals[mode] && msg.params.name === "search_transcripts") {
+        return line(JSON.stringify({ jsonrpc: "2.0", id: msg.id, result: { content: [{ type: "text", text: refusals[mode] }], isError: true } }));
       }
       const answer = libraryTool(msg.params.name, msg.params.arguments ?? {});
       return line(JSON.stringify({ jsonrpc: "2.0", id: msg.id, result: { content: [{ type: "text", text: JSON.stringify(answer) }], isError: false } }));
