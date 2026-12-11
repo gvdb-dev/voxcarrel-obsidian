@@ -52,6 +52,11 @@ export function sentenceOf(e: unknown): string {
   return p.kind === "problem" || p.kind === "no-library" ? p.sentence : "Something went wrong.";
 }
 
+/** True when a later metadata change should try again: the lookup failed or the app was not ready, so the card may now differ. */
+export function retryable(state: CardState): boolean {
+  return state.kind === "problem" || state.kind === "no-library" || state.kind === "no-app" || state.kind === "too-old";
+}
+
 /** What the card should show for the note in front. */
 export async function cardState(found: Found, library: Library | null, frontmatter: unknown): Promise<CardState> {
   if (found.kind === "missing") return { kind: "no-app" };

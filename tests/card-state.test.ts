@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { bookUrl, cardKey, cardState, isNote, sentenceOf, tooOldSentence } from "../src/card-state";
+import { bookUrl, cardKey, cardState, isNote, retryable, sentenceOf, tooOldSentence } from "../src/card-state";
 import { HelperError } from "../src/helper";
 import type { Book, Library, Status } from "../src/library";
 import type { Found } from "../src/finder";
@@ -122,5 +122,17 @@ describe("sentenceOf", () => {
     expect(sentenceOf(new HelperError("x", "timeout"))).toBe("VoxCarrel did not answer in time.");
     expect(sentenceOf(new Error("boom"))).toBe("boom");
     expect(sentenceOf(42)).toBe("Something went wrong.");
+  });
+});
+
+describe("retryable", () => {
+  it("is true for failures and not-ready states, false for settled ones", () => {
+    expect(retryable({ kind: "problem", sentence: "x" })).toBe(true);
+    expect(retryable({ kind: "no-library", sentence: "x" })).toBe(true);
+    expect(retryable({ kind: "no-app" })).toBe(true);
+    expect(retryable({ kind: "too-old", version: "1.0.0" })).toBe(true);
+    expect(retryable({ kind: "unlinked" })).toBe(false);
+    expect(retryable({ kind: "not-here", id: 3 })).toBe(false);
+    expect(retryable({ kind: "book", book, pro: false, transcripts: false })).toBe(false);
   });
 });

@@ -1,6 +1,6 @@
 import { ItemView, type CachedMetadata, type TFile, type WorkspaceLeaf } from "obsidian";
 import { promises as fs } from "fs";
-import { bookUrl, cardKey, cardState, isNote, tooOldSentence, NO_APP_SENTENCE, type CardState } from "./card-state";
+import { bookUrl, cardKey, cardState, isNote, retryable, tooOldSentence, NO_APP_SENTENCE, type CardState } from "./card-state";
 import type { Found } from "./finder";
 import type { Book, Library } from "./library";
 
@@ -95,6 +95,7 @@ export class CardView extends ItemView {
     this.shown = cardKey(file.path, frontmatter);
     const state = await cardState(found, library, frontmatter);
     if (mine !== this.token) return;
+    if (retryable(state)) this.shown = null;
     this.revokeCover();
     el.empty();
     this.draw(state, library);

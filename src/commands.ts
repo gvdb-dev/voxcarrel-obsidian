@@ -1,4 +1,4 @@
-import { MarkdownView, Notice, SuggestModal, type App, type Editor, type Plugin, type TFile } from "obsidian";
+import { MarkdownView, Notice, SuggestModal, type App, type Plugin, type TFile } from "obsidian";
 import { NO_APP_SENTENCE, bookUrl, isNote, sentenceOf, tooOldSentence } from "./card-state";
 import type { Found } from "./finder";
 import type { Book, Library } from "./library";
@@ -61,10 +61,6 @@ class BookSuggest extends SuggestModal<Book> {
   }
 }
 
-export function activeEditor(app: App): Editor | null {
-  return app.workspace.getActiveViewOfType(MarkdownView)?.editor ?? null;
-}
-
 export function linkNote(plugin: Plugin, host: CommandHost): void {
   const app = plugin.app;
   const file: TFile | null = app.workspace.getActiveFile();
@@ -90,11 +86,16 @@ export function registerCommands(plugin: Plugin, host: CommandHost, showCard: ()
     id: "insert-link",
     name: "Insert a link to a book",
     callback: () => {
-      const editor = isNote(plugin.app.workspace.getActiveFile()) ? activeEditor(plugin.app) : null;
-      if (editor === null) {
+      const view = isNote(plugin.app.workspace.getActiveFile()) ? plugin.app.workspace.getActiveViewOfType(MarkdownView) : null;
+      if (view === null) {
         new Notice("Open a note first.");
         return;
       }
+      if (view.getMode() === "preview") {
+        new Notice("Switch the note to editing to insert a link.");
+        return;
+      }
+      const editor = view.editor;
       const library = ready(host);
       if (library === null) return;
       new BookSuggest(plugin.app, library, (book) => editor.replaceSelection(bookLink(book))).open();

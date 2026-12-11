@@ -84,5 +84,6 @@ export default class VoxCarrelPlugin extends Plugin implements CardHost {
       leaf = right;
     }
     await workspace.revealLeaf(leaf);
+    this.redrawCards();
   }
 }
