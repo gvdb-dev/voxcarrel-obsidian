@@ -1,0 +1,30 @@
+.voxcarrel-card {
+  padding: var(--size-4-3);
+}
+.voxcarrel-cover img {
+  display: block;
+  max-width: 100%;
+  max-height: 16em;
+  margin: 0 auto var(--size-4-2);
+  border-radius: var(--radius-s);
+}
+.voxcarrel-title {
+  margin: 0 0 var(--size-4-1);
+}
+.voxcarrel-authors,
+.voxcarrel-series,
+.voxcarrel-status,
+.voxcarrel-rating,
+.voxcarrel-owned {
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+}
+.voxcarrel-owned {
+  margin-bottom: var(--size-4-3);
+}
+.voxcarrel-note {
+  color: var(--text-muted);
+}
+.voxcarrel-pro {
+  margin-top: var(--size-4-3);
+}
