@@ -18,7 +18,7 @@ const books = [
   { id: 6, title: "Six", series: "Skip", series_number: "1", status: "in progress", owned_as: [], library: "Main" },
   { id: 7, title: "Seven", series: "Skip", series_number: "2", status: "finished", owned_as: [], library: "Main" },
   { id: 8, title: "Eight", series: "Skip", series_number: "3", status: "unread", owned_as: [], library: "Main" },
-  { id: 9, title: "Nine", status: "in progress", owned_as: [], library: "Main" },
+  { id: 9, title: "Nine", status: "in progress", owned_as: [] },
 ];
 
 // Same shape as the app's brief(): no "library" key.

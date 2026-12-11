@@ -10,7 +10,7 @@ export interface Book {
   rating?: number;
   ownedAs: string[];
   cover?: string;
-  library: string;
+  library?: string;
 }
 export interface Status {
   api: number;
@@ -56,7 +56,7 @@ function str(v: unknown): string | undefined {
   return typeof v === "string" && v !== "" ? v : undefined;
 }
 
-function toBook(raw: Obj, fallbackLibrary = ""): Book {
+function toBook(raw: Obj): Book {
   if (typeof raw.id !== "number" || typeof raw.title !== "string") {
     throw new HelperError("The VoxCarrel helper gave an answer that could not be read.", "nonsense");
   }
@@ -66,13 +66,14 @@ function toBook(raw: Obj, fallbackLibrary = ""): Book {
     authors: texts(raw.authors),
     status: str(raw.status) ?? "",
     ownedAs: texts(raw.owned_as),
-    library: str(raw.library) ?? fallbackLibrary,
   };
   const series = str(raw.series);
   if (series !== undefined) book.series = series;
   const seriesNumber = str(raw.series_number);
   if (seriesNumber !== undefined) book.seriesNumber = seriesNumber;
   if (typeof raw.rating === "number" && raw.rating > 0) book.rating = raw.rating;
+  const library = str(raw.library);
+  if (library !== undefined) book.library = library;
   const cover = str(raw.cover);
   if (cover !== undefined) book.cover = cover;
   return book;
@@ -175,7 +176,7 @@ export class Library {
     if (!Number.isFinite(here)) return null;
     const answer = obj(await this.tool("series", { name: book.series }));
     const later = list(answer.books)
-      .map((b) => toBook(b, book.library))
+      .map((b) => toBook(b))
       .filter((b) => b.id !== book.id && b.status !== FINISHED && b.seriesNumber !== undefined && Number(b.seriesNumber) > here)
       .sort((a, b) => Number(a.seriesNumber) - Number(b.seriesNumber));
     return later[0] ?? null;

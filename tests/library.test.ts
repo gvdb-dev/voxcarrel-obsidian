@@ -47,6 +47,7 @@ describe("Library one-shot questions", () => {
     expect(b!.seriesNumber).toBeUndefined();
     expect(b!.rating).toBeUndefined();
     expect(b!.cover).toBeUndefined();
+    expect(b!.library).toBeUndefined();
   });
 
   it("book is null for no_such_book", async () => {
