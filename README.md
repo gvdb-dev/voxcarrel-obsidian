@@ -1,0 +1,83 @@
+# VoxCarrel for Obsidian
+
+A side panel that shows the book a note is about, read from your VoxCarrel library on the same Mac.
+
+VoxCarrel is a library manager for audiobooks, ebooks and comics, at https://voxcarrel.com. This plugin is a companion to the app. It does not work without it.
+
+## What it does
+
+Free, with the free app:
+
+- A book card in the side panel for the note in front: cover, title, author, series, status, rating and the formats you own.
+- An "Open in VoxCarrel" button on the card.
+- A command to link a note to a book.
+- A command to insert a link to a book.
+
+With VoxCarrel Pro (paid, with a 30-day trial):
+
+- The book's highlights on the card, each with an Insert button that puts it in the note as a quote.
+- Search inside the book: highlights, and transcripts where you have made them and shared them with other programs (VoxCarrel, Settings). A transcript result shows its time in the audio. Clicking it opens the book in VoxCarrel. It does not start playback at that moment.
+- The next book in the series.
+
+Without Pro, the card shows one quiet line saying highlights and search need it, with a link to the trial.
+
+## What it needs
+
+- VoxCarrel 1.0.2 or later for Mac. It is free, from https://voxcarrel.com. Use the official download: an app built from source does not register the `voxcarrel://` link that the plugin uses to open books.
+- Obsidian 1.5.0 or later, on a Mac. The plugin is desktop only.
+
+## What it does outside your vault
+
+- It starts a small read-only program that is part of the VoxCarrel app (`voxcarrel-mcp`) to read your library.
+- It reads cover pictures from your VoxCarrel library folder.
+- It makes no network requests and collects nothing.
+- Highlights and search need VoxCarrel Pro, which is paid and has a 30-day trial.
+
+The plugin never changes your library. The only things it writes are to your notes: the `voxcarrel_book` property when you link a note, and text you ask it to insert.
+
+## Linking a note to a book
+
+A note is linked by a property in its front matter:
+
+```
+---
+voxcarrel_book: 123
+---
+```
+
+The number is the book's id in VoxCarrel. Run the command "Link this note to a book", pick the book, and the plugin sets the property for you. Notes written by VoxCarrel Pro's own vault notes feature already carry it.
+
+## Commands
+
+- Show the book card
+- Link this note to a book
+- Insert a link to a book (puts a Markdown link at the cursor that opens the book in VoxCarrel)
+- Open this note's book in VoxCarrel
+
+The ribbon has a book icon that shows the card.
+
+## Settings
+
+- VoxCarrel app: the path to VoxCarrel. Leave it empty to look in `/Applications` and `~/Applications`.
+- Library folder: leave it empty to use the library VoxCarrel last had open.
+
+## Install
+
+Until the plugin is listed, install it by hand. Copy `main.js`, `manifest.json` and `styles.css` from the latest release into `<vault>/.obsidian/plugins/voxcarrel/`, then turn the plugin on under Settings, Community plugins.
+
+Once it is listed, search for VoxCarrel in Community plugins.
+
+## Build from source
+
+```
+npm install
+npm run build
+```
+
+This makes `main.js` in the project folder. `npm test` runs the tests.
+
+## Licence
+
+MIT. See `LICENSE`.
+
+Source: https://github.com/gvdb-dev/voxcarrel-obsidian. The app's source is at https://github.com/gemglobalventures/voxcarrel.
