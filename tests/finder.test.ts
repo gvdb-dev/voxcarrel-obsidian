@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { atLeast, findApp, BUNDLE_ID, type Run } from "../src/finder";
+import { atLeast, execRun, findApp, BUNDLE_ID, type Run } from "../src/finder";
 
 const HOME = "/Users/someone";
 const SYS = "/Applications/VoxCarrel.app";
@@ -63,5 +63,19 @@ describe("findApp", () => {
     if (r.kind === "ok") expect(r.app).toBe(odd);
     expect(calls[0].file).toBe("/usr/bin/plutil");
     expect(calls[0].args).toContain(`${odd}/Contents/Info.plist`);
+  });
+});
+
+describe("execRun", () => {
+  it("passes an odd path as one unchanged argument", async () => {
+    const oddPath = "/Volumes/Mijn Schijf/it's \"q\" Bücher 本/x";
+    const r = await execRun("/bin/echo", [oddPath], 2000);
+    expect(r.code).toBe(0);
+    expect(r.out.trim()).toBe(oddPath);
+  });
+
+  it("resolves with a non-zero code when the program does not exist", async () => {
+    const r = await execRun("/no/such/binary", [], 2000);
+    expect(r.code).not.toBe(0);
   });
 });
