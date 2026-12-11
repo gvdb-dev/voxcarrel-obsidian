@@ -40,6 +40,35 @@ function alive(pid: number): boolean {
   }
 }
 
+async function gone(pid: number): Promise<boolean> {
+  for (let i = 0; i < 50; i++) {
+    if (!alive(pid)) return true;
+    await new Promise((r) => setTimeout(r, 20));
+  }
+  return false;
+}
+
+function pidfile(): string {
+  const dir = mkdtempSync(join(tmpdir(), "vc-"));
+  dirs.push(dir);
+  const f = join(dir, "pid");
+  process.env.FAKE_PIDFILE = f;
+  return f;
+}
+
+async function readPid(f: string): Promise<number> {
+  for (let i = 0; i < 100; i++) {
+    try {
+      const n = Number(readFileSync(f, "utf8"));
+      if (n > 0) return n;
+    } catch {
+      // not written yet
+    }
+    await new Promise((r) => setTimeout(r, 20));
+  }
+  throw new Error("no pid file");
+}
+
 describe("once", () => {
   it("resolves to the parsed object", async () => {
     process.env.FAKE_MODE = "good";
@@ -145,5 +174,37 @@ describe("Session", () => {
     process.env.FAKE_MODE = "good";
     const s = session(["--library", "/tmp/x y"]);
     expect(await s.call("t", {})).toMatchObject({ tool: "t" });
+  });
+
+  it("kills the process when a call times out", async () => {
+    const f = pidfile();
+    process.env.FAKE_MODE = "slow";
+    const s = session();
+    expect((await rejection(s.call("t", {}, 200))).code).toBe("timeout");
+    expect(await gone(await readPid(f))).toBe(true);
+  });
+
+  it("stop() rejects a pending call with died and ends the process", async () => {
+    const f = pidfile();
+    process.env.FAKE_MODE = "slow";
+    const s = session();
+    const pending = rejection(s.call("t", {}, 10000));
+    const pid = await readPid(f);
+    s.stop();
+    expect((await pending).code).toBe("died");
+    expect(await gone(pid)).toBe(true);
+  });
+
+  it("recovers after initialize is refused", async () => {
+    const f = pidfile();
+    process.env.FAKE_MODE = "initerror";
+    const s = session();
+    const e = await rejection(s.call("t", {}));
+    expect(e.code).toBe("bad_request");
+    const bad = await readPid(f);
+    expect(await gone(bad)).toBe(true);
+    process.env.FAKE_MODE = "good";
+    const r = (await s.call("t", {})) as { pid: number };
+    expect(r.pid).not.toBe(bad);
   });
 });

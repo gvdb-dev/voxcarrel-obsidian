@@ -1,6 +1,6 @@
 // Stand-in for voxcarrel-mcp in tests. Behaviour is chosen with FAKE_MODE:
 // good, slow (never answers), dies (exits after half a line), nonsense (prints "not json"),
-// error (prints a helper error and exits 1), toolerror and rpcerror (session only).
+// error (prints a helper error and exits 1), toolerror, rpcerror and initerror (session only).
 // FAKE_PIDFILE, when set, receives this process id.
 import { writeFileSync } from "node:fs";
 import { createInterface } from "node:readline";
@@ -31,6 +31,9 @@ if (mode === "slow") {
   rl.on("line", (raw) => {
     const msg = JSON.parse(raw);
     if (msg.id === undefined) return; // notification
+    if (msg.method === "initialize" && mode === "initerror") {
+      return line(JSON.stringify({ jsonrpc: "2.0", id: msg.id, error: { code: -32000, message: "cannot start" } }));
+    }
     if (msg.method === "initialize") {
       line(JSON.stringify({ jsonrpc: "2.0", id: msg.id, result: { protocolVersion: "2025-06-18", capabilities: {}, serverInfo: { name: "fake", version: "0" } } }));
       return;

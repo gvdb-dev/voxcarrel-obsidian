@@ -124,7 +124,10 @@ class Live {
     }).then(() => {
       this.send({ jsonrpc: "2.0", method: "notifications/initialized" });
     });
-    this.ready.catch(() => {});
+    // A failed start leaves nothing worth keeping: end the process so the next call starts afresh.
+    this.ready.catch((e: unknown) =>
+      this.fail(e instanceof HelperError ? e : new HelperError("The VoxCarrel helper did not start.", "died")),
+    );
   }
 
   get dead(): boolean {
