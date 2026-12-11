@@ -28,3 +28,45 @@
 .voxcarrel-pro {
   margin-top: var(--size-4-3);
 }
+.voxcarrel-heading {
+  margin: var(--size-4-3) 0 var(--size-4-1);
+}
+.voxcarrel-highlights,
+.voxcarrel-hits {
+  max-height: 20em;
+  overflow-y: auto;
+}
+.voxcarrel-highlight {
+  padding: var(--size-4-2) 0;
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+.voxcarrel-highlight-text {
+  white-space: pre-wrap;
+  margin-bottom: var(--size-4-1);
+}
+.voxcarrel-small {
+  display: block;
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+  margin-bottom: var(--size-4-1);
+}
+.voxcarrel-search {
+  width: 100%;
+}
+.voxcarrel-hit {
+  padding: var(--size-4-1) 0;
+}
+.voxcarrel-hit-transcript {
+  cursor: pointer;
+}
+.voxcarrel-time {
+  color: var(--text-accent);
+  font-variant-numeric: tabular-nums;
+  margin-right: var(--size-4-2);
+}
+.voxcarrel-problem {
+  color: var(--text-error);
+}
+.voxcarrel-upnext {
+  margin-top: var(--size-4-3);
+}

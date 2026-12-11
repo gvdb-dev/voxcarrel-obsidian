@@ -1,9 +1,9 @@
 import { MarkdownView, Notice, SuggestModal, type App, type Editor, type Plugin, type TFile } from "obsidian";
 import { NO_APP_SENTENCE, bookUrl, tooOldSentence } from "./card-state";
 import type { Found } from "./finder";
-import { HelperError } from "./helper";
 import type { Book, Library } from "./library";
 import { bookIdOf, bookLink } from "./note";
+import { sentenceOf } from "./pro-sections";
 
 const DELAY_MS = 250;
 
@@ -46,7 +46,7 @@ class BookSuggest extends SuggestModal<Book> {
       const books = await this.library.find(query);
       return mine === this.token ? books : [];
     } catch (e) {
-      if (mine === this.token) new Notice(e instanceof HelperError ? e.message : "VoxCarrel did not answer.");
+      if (mine === this.token) new Notice(sentenceOf(e));
       return [];
     }
   }
@@ -75,9 +75,11 @@ export function linkNote(plugin: Plugin, host: CommandHost): void {
   const library = ready(host);
   if (library === null) return;
   new BookSuggest(app, library, (book) => {
-    void app.fileManager.processFrontMatter(file, (fm: Record<string, unknown>) => {
-      fm.voxcarrel_book = book.id;
-    });
+    app.fileManager
+      .processFrontMatter(file, (fm: Record<string, unknown>) => {
+        fm.voxcarrel_book = book.id;
+      })
+      .catch(() => new Notice("Could not link this note."));
   }).open();
 }
 

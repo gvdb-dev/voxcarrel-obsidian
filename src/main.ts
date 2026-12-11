@@ -5,6 +5,7 @@ import { CardView, VIEW_TYPE, type CardHost, type ProDrawer } from "./card";
 import { registerCommands, linkNote } from "./commands";
 import { execRun, findApp, type Found } from "./finder";
 import { Library } from "./library";
+import { createProDrawer } from "./pro-card";
 import { DEFAULT_SETTINGS, VoxCarrelSettingTab, type VoxCarrelSettings } from "./settings";
 
 const SETTLE_MS = 600;
@@ -16,6 +17,7 @@ export default class VoxCarrelPlugin extends Plugin implements CardHost {
   private lib: Library | null = null;
   private generation = 0;
   private timer: number | null = null;
+  private pro: { stop(): void } | null = null;
 
   found(): Found | null {
     return this.foundApp;
@@ -29,6 +31,9 @@ export default class VoxCarrelPlugin extends Plugin implements CardHost {
 
   async onload(): Promise<void> {
     this.settings = { ...DEFAULT_SETTINGS, ...((await this.loadData()) as Partial<VoxCarrelSettings> | null) };
+    const pro = createProDrawer(this.app);
+    this.pro = pro;
+    this.drawPro = pro.draw;
     this.registerView(VIEW_TYPE, (leaf) => new CardView(leaf, this));
     this.addRibbonIcon("book-open", "Show the book card", () => void this.showCard());
     registerCommands(this, this, () => void this.showCard());
@@ -38,6 +43,8 @@ export default class VoxCarrelPlugin extends Plugin implements CardHost {
 
   onunload(): void {
     this.generation++;
+    this.pro?.stop();
+    this.drawPro = null;
     if (this.timer !== null) window.clearTimeout(this.timer);
     this.lib?.stop();
     this.lib = null;

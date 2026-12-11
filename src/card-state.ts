@@ -24,7 +24,7 @@ export function bookUrl(id: number): string {
   return `voxcarrel://book/${Math.trunc(Number(id))}`;
 }
 
-function problem(e: unknown): CardState {
+export function problem(e: unknown): CardState {
   if (e instanceof HelperError) {
     if (e.code === "no_library") return { kind: "no-library", sentence: e.message };
     if (e.code === "timeout") return { kind: "problem", sentence: "VoxCarrel did not answer in time." };
