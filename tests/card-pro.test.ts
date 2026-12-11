@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { HelperError } from "../src/helper";
 import type { Book, Library } from "../src/library";
-import { MIN_QUERY, insertion, proSections, searchable } from "../src/pro-sections";
+import { MIN_QUERY, insertion, proSections, searchable, textToInsert } from "../src/pro-sections";
 
 const book: Book = { id: 12, title: "Title", authors: [], series: "S", seriesNumber: "1", status: "reading", ownedAs: [] };
 const next: Book = { id: 13, title: "Next", authors: [], status: "", ownedAs: [] };
@@ -86,5 +86,21 @@ describe("searchable", () => {
 describe("insertion", () => {
   it("quotes every line and ends with the title", () => {
     expect(insertion("x\n# y", "Title")).toBe("> x\n> # y\n> (Title)");
+  });
+});
+
+describe("textToInsert", () => {
+  const q = "> x\n> (T)";
+  it("on an empty line: no blank line before, one newline after", () => {
+    expect(textToInsert(q, "", "")).toBe(q + "\n");
+  });
+  it("at the start of a non-empty line: blank line before and after", () => {
+    expect(textToInsert(q, "", "rest")).toBe("\n\n" + q + "\n\n");
+  });
+  it("in the middle of a line: blank line before and after", () => {
+    expect(textToInsert(q, "ab", "cd")).toBe("\n\n" + q + "\n\n");
+  });
+  it("at the end of a non-empty line: blank line before, one newline after", () => {
+    expect(textToInsert(q, "ab", "")).toBe("\n\n" + q + "\n");
   });
 });

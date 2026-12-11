@@ -2,7 +2,7 @@ import { MarkdownView, Notice, type App, type Editor, type TFile } from "obsidia
 import { bookUrl } from "./card-state";
 import type { ProDrawer } from "./card";
 import type { Book, Highlight, Hit } from "./library";
-import { insertion, proSections, searchable, type Answer, type ProPlan } from "./pro-sections";
+import { insertion, proSections, searchable, textToInsert, type Answer, type ProPlan } from "./pro-sections";
 
 const TYPING_MS = 300;
 const TRIAL_URL = "https://voxcarrel.com/trial/";
@@ -19,11 +19,11 @@ export function editorFor(app: App, file: TFile | null): Editor | null {
   return view?.editor ?? null;
 }
 
-/** Puts the text at the cursor, on a line of its own with a blank line before it, and a newline after it. */
+/** Puts the text at the cursor, on lines of its own, kept apart from anything else on the cursor's line. */
 export function insertAtCursor(editor: Editor, text: string): void {
   const at = editor.getCursor();
-  const startOfEmptyLine = at.ch === 0 && editor.getLine(at.line) === "";
-  const full = (startOfEmptyLine ? "" : "\n\n") + text + "\n";
+  const line = editor.getLine(at.line);
+  const full = textToInsert(text, line.slice(0, at.ch), line.slice(at.ch));
   editor.replaceRange(full, at);
   const lines = full.split("\n");
   const last = lines[lines.length - 1] ?? "";
@@ -185,8 +185,9 @@ function drawHits(results: HTMLElement, book: Book, answer: Answer<Hit[] | null>
   }
   const list = results.createDiv({ cls: "voxcarrel-hits" });
   for (const hit of answer.value) {
-    const row = list.createDiv({ cls: "voxcarrel-hit" });
-    if (hit.source === "transcript") {
+    const transcript = hit.source === "transcript";
+    const row = transcript ? list.createEl("button", { cls: "voxcarrel-hit" }) : list.createDiv({ cls: "voxcarrel-hit" });
+    if (transcript) {
       row.addClass("voxcarrel-hit-transcript");
       openBook(row, book.id);
       if (hit.time !== undefined) row.createSpan({ text: hit.time, cls: "voxcarrel-time" });

@@ -32,6 +32,16 @@ export function insertion(text: string, bookTitle: string): string {
   return quote(text, bookTitle);
 }
 
+/**
+ * The text to put at the cursor: the quote on lines of its own, with a blank line before it unless the cursor is
+ * on an empty line, and a blank line after it when more text follows on the cursor's line (so it stays out of the quote).
+ */
+export function textToInsert(quoted: string, before: string, after: string): string {
+  const lead = before === "" && after === "" ? "" : "\n\n";
+  const tail = after === "" ? "\n" : "\n\n";
+  return lead + quoted + tail;
+}
+
 /** One plain sentence for any error from a Pro call. */
 export function sentenceOf(e: unknown): string {
   const p = problem(e);
