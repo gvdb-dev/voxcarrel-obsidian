@@ -33,11 +33,11 @@ export function insertion(text: string, bookTitle: string): string {
 }
 
 /**
- * The text to put at the cursor: the quote on lines of its own, with a blank line before it unless the cursor is
- * on an empty line, and a blank line after it when more text follows on the cursor's line (so it stays out of the quote).
+ * The text to put at the cursor: the quote on lines of its own, with a blank line before it unless nothing comes
+ * before the cursor on its line, and a blank line after it when more text follows on the cursor's line (so it stays out of the quote).
  */
 export function textToInsert(quoted: string, before: string, after: string): string {
-  const lead = before === "" && after === "" ? "" : "\n\n";
+  const lead = before === "" ? "" : "\n\n";
   const tail = after === "" ? "\n" : "\n\n";
   return lead + quoted + tail;
 }

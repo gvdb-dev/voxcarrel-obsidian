@@ -6,7 +6,7 @@ This has not been run yet. Tick each box and write what was seen under each head
 
 - [ ] The card shows one screen only (a single sentence saying VoxCarrel is not on this Mac)
 - [ ] The screen has one link, to voxcarrel.com
-- [ ] The commands show a notice and do not fail
+- [ ] The commands that need the library show a notice and do not fail
 - [ ] Nothing else is drawn, no errors in the console
 
 Seen:
@@ -25,7 +25,7 @@ Seen:
 ## Run 3: Pro trial on
 
 - [ ] Highlights show on the card
-- [ ] Insert puts a highlight in the note as a quote, at the end of a line, in the middle of a line and on an empty line, without pulling the rest of the line into the quote
+- [ ] Insert puts a highlight in the note as a quote, at the end of a line, in the middle of a line, at the start of a non-empty line and on an empty line, without pulling the rest of the line into the quote
 - [ ] Search finds highlights
 - [ ] Search finds transcript passages when transcripts are shared, with a time shown
 - [ ] A transcript result opens the book in VoxCarrel, by mouse and by keyboard (Tab, then Enter or Space)

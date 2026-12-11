@@ -16,7 +16,8 @@ Free, with the free app:
 With VoxCarrel Pro (paid, with a 30-day trial):
 
 - The book's highlights on the card, each with an Insert button that puts it in the note as a quote.
-- Search inside the book: highlights, and transcripts where you have made them and shared them with other programs (VoxCarrel, Settings). A transcript result shows its time in the audio. Clicking it opens the book in VoxCarrel. It does not start playback at that moment.
+- Search inside the book: highlights, and transcripts where you have made them and shared them with other programs (VoxCarrel, Settings).
+- A transcript result shows its time in the audio. Clicking it opens the book in VoxCarrel. It does not start playback at that moment.
 - The next book in the series.
 
 Without Pro, the card shows one quiet line saying highlights and search need it, with a link to the trial.
@@ -33,7 +34,14 @@ Without Pro, the card shows one quiet line saying highlights and search need it,
 - It makes no network requests and collects nothing.
 - Highlights and search need VoxCarrel Pro, which is paid and has a 30-day trial.
 
-The plugin never changes your library. The only things it writes are to your notes: the `voxcarrel_book` property when you link a note, and text you ask it to insert.
+More detail:
+
+- When Obsidian starts, and when you change its settings, the plugin looks for the VoxCarrel app. It runs the Mac's own `plutil` to read the app's identifier from its `Info.plist`, and asks the helper for its version.
+- The helper reads the library VoxCarrel last had open, or the folder named in the "Library folder" setting.
+- "Open in VoxCarrel", "Up next" and transcript results open `voxcarrel://` links, which the VoxCarrel app handles.
+- Two links, voxcarrel.com and its trial page, open in your browser only when you click them.
+
+In your vault, the plugin writes only what you ask for in a note (the `voxcarrel_book` property, a link or a quote) and its own settings file, `data.json` in its plugin folder. It never writes to the VoxCarrel library.
 
 ## Linking a note to a book
 
@@ -51,7 +59,7 @@ The number is the book's id in VoxCarrel. Run the command "Link this note to a b
 
 - Show the book card
 - Link this note to a book
-- Insert a link to a book (puts a Markdown link at the cursor that opens the book in VoxCarrel)
+- Insert a link to a book (puts a Markdown link at the cursor that opens the book in VoxCarrel, and replaces any text you have selected)
 - Open this note's book in VoxCarrel
 
 The ribbon has a book icon that shows the card.

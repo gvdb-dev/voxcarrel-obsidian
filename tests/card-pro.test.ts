@@ -94,8 +94,8 @@ describe("textToInsert", () => {
   it("on an empty line: no blank line before, one newline after", () => {
     expect(textToInsert(q, "", "")).toBe(q + "\n");
   });
-  it("at the start of a non-empty line: blank line before and after", () => {
-    expect(textToInsert(q, "", "rest")).toBe("\n\n" + q + "\n\n");
+  it("at the start of a non-empty line: no leading newline, blank line after", () => {
+    expect(textToInsert(q, "", "rest")).toBe(q + "\n\n");
   });
   it("in the middle of a line: blank line before and after", () => {
     expect(textToInsert(q, "ab", "cd")).toBe("\n\n" + q + "\n\n");
