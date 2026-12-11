@@ -1,4 +1,4 @@
-import type { Found } from "./finder";
+import { MIN_VERSION, type Found } from "./finder";
 import { HelperError } from "./helper";
 import type { Book, Library } from "./library";
 import { bookIdOf } from "./note";
@@ -16,7 +16,7 @@ export const NO_APP_SENTENCE = "VoxCarrel is not on this Mac.";
 export const NO_LIBRARY_SENTENCE = "VoxCarrel has no library chosen yet. Open VoxCarrel and choose one.";
 
 export function tooOldSentence(version: string): string {
-  return `This needs VoxCarrel 1.0.2 or later. This Mac has ${version}.`;
+  return `This needs VoxCarrel ${MIN_VERSION} or later. This Mac has ${version}.`;
 }
 
 /** The address that opens a book in the app. Built from the number only. */
@@ -34,6 +34,22 @@ export function problem(e: unknown): CardState {
     return { kind: "problem", sentence: e.message };
   }
   return { kind: "problem", sentence: e instanceof Error && e.message !== "" ? e.message : "Something went wrong." };
+}
+
+/** True for a file the plugin may read and write front matter in: a Markdown note. */
+export function isNote(file: { extension: string } | null): boolean {
+  return file !== null && file.extension === "md";
+}
+
+/** What the card shows for a note: its path and the book it points at. Equal keys need no redraw. */
+export function cardKey(path: string, frontmatter: unknown): string {
+  return JSON.stringify([path, bookIdOf(frontmatter)]);
+}
+
+/** One plain sentence for any error from a Pro call. */
+export function sentenceOf(e: unknown): string {
+  const p = problem(e);
+  return p.kind === "problem" || p.kind === "no-library" ? p.sentence : "Something went wrong.";
 }
 
 /** What the card should show for the note in front. */

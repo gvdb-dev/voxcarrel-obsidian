@@ -1,14 +1,12 @@
-import { ItemView, type TFile, type WorkspaceLeaf } from "obsidian";
+import { ItemView, type CachedMetadata, type TFile, type WorkspaceLeaf } from "obsidian";
 import { promises as fs } from "fs";
-import { bookUrl, cardState, tooOldSentence, NO_APP_SENTENCE, type CardState } from "./card-state";
+import { bookUrl, cardKey, cardState, isNote, tooOldSentence, NO_APP_SENTENCE, type CardState } from "./card-state";
 import type { Found } from "./finder";
 import type { Book, Library } from "./library";
 
-export { cardState, type CardState } from "./card-state";
-
 export const VIEW_TYPE = "voxcarrel-card";
 
-/** What Task 8 provides: draws the paid sections into the container. */
+/** Draws the paid sections into the container. */
 export type ProDrawer = (container: HTMLElement, book: Book, pro: boolean, transcripts: boolean, library: Library) => void;
 
 /** What the card needs from the plugin. */
@@ -16,7 +14,7 @@ export interface CardHost {
   /** Null while the app is still being looked for. */
   found(): Found | null;
   library(): Library | null;
-  /** Set by Task 8. Called with the empty `voxcarrel-pro` container after the free part is drawn. */
+  /** Draws the paid sections. Called with the empty `voxcarrel-pro` container after the free part is drawn. */
   drawPro: ProDrawer | null;
   linkNote(): void;
 }
@@ -30,6 +28,8 @@ function coverType(path: string): string {
 export class CardView extends ItemView {
   private token = 0;
   private coverUrl: string | null = null;
+  /** What the card shows now (see cardKey), or null when it shows no note. */
+  private shown: string | null = null;
 
   constructor(
     leaf: WorkspaceLeaf,
@@ -52,8 +52,10 @@ export class CardView extends ItemView {
     this.contentEl.addClass("voxcarrel-card");
     this.registerEvent(this.app.workspace.on("file-open", () => void this.redraw()));
     this.registerEvent(
-      this.app.metadataCache.on("changed", (file: TFile) => {
-        if (file.path === this.app.workspace.getActiveFile()?.path) void this.redraw();
+      this.app.metadataCache.on("changed", (file: TFile, _data: string, cache: CachedMetadata) => {
+        if (file.path !== this.app.workspace.getActiveFile()?.path) return;
+        // Typing changes the cache on every save; only a different note or book needs a new card.
+        if (cardKey(file.path, cache.frontmatter) !== this.shown) void this.redraw();
       }),
     );
     await this.redraw();
@@ -74,13 +76,15 @@ export class CardView extends ItemView {
     const el = this.contentEl;
     const found = this.host.found();
     if (found === null) {
+      this.shown = null;
       this.revokeCover();
       el.empty();
       el.createEl("p", { text: "Looking for VoxCarrel.", cls: "voxcarrel-note" });
       return;
     }
     const file = this.app.workspace.getActiveFile();
-    if (file === null) {
+    if (!isNote(file) || file === null) {
+      this.shown = null;
       this.revokeCover();
       el.empty();
       el.createEl("p", { text: "Open a note to see its book.", cls: "voxcarrel-note" });
@@ -88,6 +92,7 @@ export class CardView extends ItemView {
     }
     const frontmatter = this.app.metadataCache.getFileCache(file)?.frontmatter;
     const library = this.host.library();
+    this.shown = cardKey(file.path, frontmatter);
     const state = await cardState(found, library, frontmatter);
     if (mine !== this.token) return;
     this.revokeCover();

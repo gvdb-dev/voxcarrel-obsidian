@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { bookUrl, cardState } from "../src/card-state";
+import { bookUrl, cardKey, cardState, isNote, sentenceOf, tooOldSentence } from "../src/card-state";
 import { HelperError } from "../src/helper";
 import type { Book, Library, Status } from "../src/library";
 import type { Found } from "../src/finder";
@@ -86,5 +86,41 @@ describe("cardState", () => {
 describe("bookUrl", () => {
   it("is built from the number only", () => {
     expect(bookUrl(12)).toBe("voxcarrel://book/12");
+  });
+});
+
+describe("isNote", () => {
+  it("is true only for markdown files", () => {
+    expect(isNote({ extension: "md" })).toBe(true);
+    for (const extension of ["pdf", "png", "canvas", "base", ""]) expect(isNote({ extension })).toBe(false);
+    expect(isNote(null)).toBe(false);
+  });
+});
+
+describe("cardKey", () => {
+  const same = (a: string, af: unknown, b: string, bf: unknown) => cardKey(a, af) === cardKey(b, bf);
+  it("is the same for the same path and book, whatever else changes", () => {
+    expect(same("a.md", { voxcarrel_book: 3 }, "a.md", { voxcarrel_book: 3, tags: ["x"] })).toBe(true);
+    expect(same("a.md", undefined, "a.md", {})).toBe(true);
+  });
+  it("differs when the book changes, goes or arrives, or the path changes", () => {
+    expect(same("a.md", { voxcarrel_book: 3 }, "a.md", { voxcarrel_book: 4 })).toBe(false);
+    expect(same("a.md", { voxcarrel_book: 3 }, "a.md", {})).toBe(false);
+    expect(same("a.md", {}, "a.md", { voxcarrel_book: 3 })).toBe(false);
+    expect(same("a.md", { voxcarrel_book: 3 }, "b.md", { voxcarrel_book: 3 })).toBe(false);
+  });
+});
+
+describe("tooOldSentence", () => {
+  it("names the version needed and the one found", () => {
+    expect(tooOldSentence("1.0.0")).toBe("This needs VoxCarrel 1.0.2 or later. This Mac has 1.0.0.");
+  });
+});
+
+describe("sentenceOf", () => {
+  it("gives one plain sentence for any error", () => {
+    expect(sentenceOf(new HelperError("x", "timeout"))).toBe("VoxCarrel did not answer in time.");
+    expect(sentenceOf(new Error("boom"))).toBe("boom");
+    expect(sentenceOf(42)).toBe("Something went wrong.");
   });
 });
