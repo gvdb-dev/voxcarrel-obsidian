@@ -1,14 +1,15 @@
 import { describe, expect, it, vi } from "vitest";
 import { HelperError } from "../src/helper";
 import type { Book, Library } from "../src/library";
-import { MIN_QUERY, insertion, proSections, searchable, textToInsert } from "../src/pro-sections";
+import { quote } from "../src/note";
+import { MIN_QUERY, proSections, searchable, textToInsert } from "../src/pro-sections";
 
 const book: Book = { id: 12, title: "Title", authors: [], series: "S", seriesNumber: "1", status: "reading", ownedAs: [] };
 const next: Book = { id: 13, title: "Next", authors: [], status: "", ownedAs: [] };
 
 function fake(over: Partial<Record<"highlights" | "searchInBook" | "upNext", unknown>> = {}) {
   const highlights = vi.fn((over.highlights as () => Promise<unknown>) ?? (async () => [{ text: "a" }]));
-  const searchInBook = vi.fn((over.searchInBook as () => Promise<unknown>) ?? (async () => []));
+  const searchInBook = vi.fn((over.searchInBook as () => Promise<unknown>) ?? (async () => ({ hits: [] })));
   const upNext = vi.fn((over.upNext as () => Promise<unknown>) ?? (async () => next));
   return { lib: { highlights, searchInBook, upNext } as unknown as Library, highlights, searchInBook, upNext };
 }
@@ -83,9 +84,9 @@ describe("searchable", () => {
   });
 });
 
-describe("insertion", () => {
+describe("quote as inserted", () => {
   it("quotes every line and ends with the title", () => {
-    expect(insertion("x\n# y", "Title")).toBe("> x\n> # y\n> (Title)");
+    expect(quote("x\n# y", "Title")).toBe("> x\n> # y\n> (Title)");
   });
 });
 

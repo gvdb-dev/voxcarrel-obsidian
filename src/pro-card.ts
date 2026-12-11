@@ -1,14 +1,15 @@
 import { MarkdownView, Notice, type App, type Editor, type TFile } from "obsidian";
 import { bookUrl } from "./card-state";
 import type { ProDrawer } from "./card";
-import type { Book, Highlight, Hit } from "./library";
-import { insertion, proSections, searchable, textToInsert, type Answer, type ProPlan } from "./pro-sections";
+import type { Book, Highlight, SearchResult } from "./library";
+import { quote } from "./note";
+import { proSections, searchable, textToInsert, type Answer, type ProPlan } from "./pro-sections";
 
 const TYPING_MS = 300;
 const TRIAL_URL = "https://voxcarrel.com/trial/";
 
-/** The editor of the open markdown note for this file, or null. */
-export function editorFor(app: App, file: TFile | null): Editor | null {
+/** The open markdown view for this file, or null. */
+export function viewFor(app: App, file: TFile | null): MarkdownView | null {
   if (file === null) return null;
   const views = app.workspace
     .getLeavesOfType("markdown")
@@ -16,7 +17,7 @@ export function editorFor(app: App, file: TFile | null): Editor | null {
     .filter((v): v is MarkdownView => v instanceof MarkdownView && v.file?.path === file.path);
   const recent = app.workspace.getMostRecentLeaf()?.view;
   const view = views.find((v) => v === recent) ?? views[0];
-  return view?.editor ?? null;
+  return view ?? null;
 }
 
 /** Puts the text at the cursor, on lines of its own, kept apart from anything else on the cursor's line. */
@@ -163,28 +164,30 @@ function drawHighlights(container: HTMLElement, book: Book, answer: Answer<Highl
     if (h.note !== undefined) item.createDiv({ text: h.note, cls: "voxcarrel-small" });
     const insert = item.createEl("button", { text: "Insert" });
     insert.addEventListener("click", () => {
-      const editor = editorFor(app, app.workspace.getActiveFile());
-      if (editor === null) {
+      const view = viewFor(app, app.workspace.getActiveFile());
+      if (view === null) {
         new Notice("Open the note to insert a highlight.");
         return;
       }
-      insertAtCursor(editor, insertion(h.text, book.title));
+      if (view.getMode() === "preview") {
+        new Notice("Switch the note to editing to insert a highlight.");
+        return;
+      }
+      insertAtCursor(view.editor, quote(h.text, book.title));
     });
   }
 }
 
-function drawHits(results: HTMLElement, book: Book, answer: Answer<Hit[] | null>): void {
+function drawHits(results: HTMLElement, book: Book, answer: Answer<SearchResult | null>): void {
   if (!answer.ok) {
     sentence(results, answer.sentence);
     return;
   }
   if (answer.value === null) return;
-  if (answer.value.length === 0) {
-    results.createEl("p", { text: "Nothing found in this book.", cls: "voxcarrel-note" });
-    return;
-  }
+  const { hits, note } = answer.value;
+  if (hits.length === 0) results.createEl("p", { text: "Nothing found in this book.", cls: "voxcarrel-note" });
   const list = results.createDiv({ cls: "voxcarrel-hits" });
-  for (const hit of answer.value) {
+  for (const hit of hits) {
     const transcript = hit.source === "transcript";
     const row = transcript ? list.createEl("button", { cls: "voxcarrel-hit" }) : list.createDiv({ cls: "voxcarrel-hit" });
     if (transcript) {
@@ -194,4 +197,5 @@ function drawHits(results: HTMLElement, book: Book, answer: Answer<Hit[] | null>
     }
     row.createSpan({ text: hit.text });
   }
+  if (note !== undefined) results.createEl("small", { text: note, cls: "voxcarrel-small" });
 }

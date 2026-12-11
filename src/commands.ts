@@ -1,9 +1,8 @@
 import { MarkdownView, Notice, SuggestModal, type App, type Editor, type Plugin, type TFile } from "obsidian";
-import { NO_APP_SENTENCE, bookUrl, tooOldSentence } from "./card-state";
+import { NO_APP_SENTENCE, bookUrl, isNote, sentenceOf, tooOldSentence } from "./card-state";
 import type { Found } from "./finder";
 import type { Book, Library } from "./library";
 import { bookIdOf, bookLink } from "./note";
-import { sentenceOf } from "./pro-sections";
 
 const DELAY_MS = 250;
 
@@ -35,7 +34,8 @@ class BookSuggest extends SuggestModal<Book> {
     private onPick: (book: Book) => void,
   ) {
     super(app);
-    this.setPlaceholder("Find a book in your library");
+    this.setPlaceholder("Find a book");
+    this.emptyStateText = "Type a title or an author.";
   }
 
   async getSuggestions(query: string): Promise<Book[]> {
@@ -68,7 +68,7 @@ export function activeEditor(app: App): Editor | null {
 export function linkNote(plugin: Plugin, host: CommandHost): void {
   const app = plugin.app;
   const file: TFile | null = app.workspace.getActiveFile();
-  if (file === null) {
+  if (file === null || !isNote(file)) {
     new Notice("Open a note first.");
     return;
   }
@@ -90,7 +90,7 @@ export function registerCommands(plugin: Plugin, host: CommandHost, showCard: ()
     id: "insert-link",
     name: "Insert a link to a book",
     callback: () => {
-      const editor = activeEditor(plugin.app);
+      const editor = isNote(plugin.app.workspace.getActiveFile()) ? activeEditor(plugin.app) : null;
       if (editor === null) {
         new Notice("Open a note first.");
         return;
@@ -101,11 +101,11 @@ export function registerCommands(plugin: Plugin, host: CommandHost, showCard: ()
     },
   });
   plugin.addCommand({
-    id: "open-in-voxcarrel",
-    name: "Open this note's book in VoxCarrel",
+    id: "open-book",
+    name: "Open this note's book in the app",
     callback: () => {
       const file = plugin.app.workspace.getActiveFile();
-      if (file === null) {
+      if (file === null || !isNote(file)) {
         new Notice("Open a note first.");
         return;
       }

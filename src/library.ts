@@ -30,15 +30,14 @@ export interface Hit {
   source: "highlight" | "transcript";
 }
 
+/** What a search in one book found. `note` is the app's own sentence when it would not search transcripts. */
+export interface SearchResult {
+  hits: Hit[];
+  note?: string;
+}
+
 /** The status text the app gives a finished book (LibraryAnswers.status). */
 const FINISHED = "finished";
-/**
- * Stable fragments of the two sentences the app gives (as an error answer) when there is no
- * transcript to search: AssistantServer.swift "The library has no transcript for a book with the id N"
- * and AssistantServer.noTranscripts "Nothing in this library has been transcribed yet". Both mean
- * "no hits", unlike the other refusals (transcripts off, locked, no library, unreadable).
- */
-const NO_TRANSCRIPT = ["has no transcript for a book", "has been transcribed yet"];
 /** The most results the app gives for one question. */
 const MOST_RESULTS = 200;
 
@@ -134,23 +133,30 @@ export class Library {
 
   async highlights(id: number): Promise<Highlight[]> {
     const answer = obj(await this.tool("book_highlights", { id, limit: MOST_RESULTS }));
-    return list(answer.highlights).map((h) => {
-      const out: Highlight = { text: typeof h.text === "string" ? h.text : "" };
+    const out: Highlight[] = [];
+    for (const h of list(answer.highlights)) {
+      const text = str(h.text);
       const note = str(h.note);
-      if (note !== undefined) out.note = note;
+      // A highlight that is only a note shows the note as its text.
+      const item: Highlight = { text: text ?? note ?? "" };
+      if (item.text === "") continue;
+      if (text !== undefined && note !== undefined) item.note = note;
       const where = str(h.from);
-      if (where !== undefined) out.where = where;
-      return out;
-    });
+      if (where !== undefined) item.where = where;
+      out.push(item);
+    }
+    return out;
   }
 
   /**
    * Highlights (and, when asked, transcript passages) of one book that match the words.
    * The book's own highlights are asked for and matched here: a highlight matches when every
    * word is found, ignoring case, in its text or its note. Transcript passages come from
-   * search_transcripts for this book and are filtered on "bookId" as well.
+   * search_transcripts for this book and are filtered on "bookId" as well. When the app refuses the
+   * transcript search (bad_request: no transcript, switched off, locked), the highlight hits are still
+   * returned, with the app's sentence as `note`. Any other failure means the helper is in trouble and propagates.
    */
-  async searchInBook(id: number, words: string, transcripts: boolean): Promise<Hit[]> {
+  async searchInBook(id: number, words: string, transcripts: boolean): Promise<SearchResult> {
     const wanted = words.toLowerCase().split(/\s+/).filter((w) => w !== "");
     const hits: Hit[] = (await this.highlights(id))
       .filter((h) => {
@@ -158,13 +164,14 @@ export class Library {
         return wanted.every((w) => hay.includes(w));
       })
       .map((h) => ({ text: h.text, source: "highlight" as const }));
+    let note: string | undefined;
     if (transcripts) {
       let said: Obj | null = null;
       try {
         said = obj(await this.tool("search_transcripts", { query: words, id, limit: 25 }));
       } catch (e) {
-        // A book with no transcript, or a library with none, is an answer; anything else is not.
-        if (!(e instanceof HelperError && e.code === "bad_request" && NO_TRANSCRIPT.some((f) => e.message.includes(f)))) throw e;
+        if (!(e instanceof HelperError && e.code === "bad_request")) throw e;
+        note = e.message;
       }
       for (const p of list(said?.passages)) {
         if (p.bookId !== id || typeof p.passage !== "string") continue;
@@ -174,7 +181,7 @@ export class Library {
         hits.push(hit);
       }
     }
-    return hits;
+    return note === undefined ? { hits } : { hits, note };
   }
 
   /** The first book after this one in its series that is not finished, or null. */
