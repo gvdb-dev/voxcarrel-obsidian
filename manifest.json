@@ -1,0 +1,10 @@
+{
+  "id": "voxcarrel",
+  "name": "VoxCarrel",
+  "version": "0.1.0",
+  "minAppVersion": "1.5.0",
+  "description": "Shows the book a note is about from your VoxCarrel library: cover, status, series. Open it on your Mac, link notes to books, and with VoxCarrel Pro bring in highlights and search inside the book.",
+  "author": "GVDB",
+  "authorUrl": "https://voxcarrel.com",
+  "isDesktopOnly": true
+}
