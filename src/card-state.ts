@@ -74,3 +74,14 @@ export async function cardState(found: Found, library: Library | null, frontmatt
     return problem(e);
   }
 }
+
+/** The status as the card shows it: the app's own word, starting with a capital ("in progress" is "In progress"). */
+export function statusText(status: string): string {
+  const t = status.trim();
+  return t === "" ? "" : t.charAt(0).toUpperCase() + t.slice(1);
+}
+
+/** The rating as the card shows it. */
+export function ratingText(rating: number): string {
+  return `Rating: ${rating} of 5`;
+}

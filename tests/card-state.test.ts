@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { bookUrl, cardKey, cardState, isNote, retryable, sentenceOf, tooOldSentence } from "../src/card-state";
+import { bookUrl, cardKey, cardState, isNote, ratingText, retryable, statusText, sentenceOf, tooOldSentence } from "../src/card-state";
 import { HelperError } from "../src/helper";
 import type { Book, Library, Status } from "../src/library";
 import type { Found } from "../src/finder";
@@ -134,5 +134,17 @@ describe("retryable", () => {
     expect(retryable({ kind: "unlinked" })).toBe(false);
     expect(retryable({ kind: "not-here", id: 3 })).toBe(false);
     expect(retryable({ kind: "book", book, pro: false, transcripts: false })).toBe(false);
+  });
+});
+
+describe("card wording", () => {
+  it("starts the status with a capital and leaves the rest", () => {
+    expect(statusText("finished")).toBe("Finished");
+    expect(statusText("in progress")).toBe("In progress");
+    expect(statusText(" unread ")).toBe("Unread");
+    expect(statusText("")).toBe("");
+  });
+  it("labels the rating", () => {
+    expect(ratingText(5)).toBe("Rating: 5 of 5");
   });
 });

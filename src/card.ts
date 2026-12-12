@@ -1,6 +1,6 @@
 import { ItemView, type CachedMetadata, type TFile, type WorkspaceLeaf } from "obsidian";
 import { promises as fs } from "fs";
-import { bookUrl, cardKey, cardState, isNote, retryable, tooOldSentence, NO_APP_SENTENCE, type CardState } from "./card-state";
+import { bookUrl, cardKey, cardState, isNote, ratingText, retryable, statusText, tooOldSentence, NO_APP_SENTENCE, type CardState } from "./card-state";
 import type { Found } from "./finder";
 import type { Book, Library } from "./library";
 
@@ -140,8 +140,8 @@ export class CardView extends ItemView {
       const n = book.seriesNumber !== undefined ? `, book ${book.seriesNumber}` : "";
       el.createDiv({ text: `${book.series}${n}`, cls: "voxcarrel-series" });
     }
-    if (book.status !== "") el.createDiv({ text: book.status, cls: "voxcarrel-status" });
-    if (book.rating !== undefined) el.createDiv({ text: `${book.rating} of 5`, cls: "voxcarrel-rating" });
+    if (statusText(book.status) !== "") el.createDiv({ text: statusText(book.status), cls: "voxcarrel-status" });
+    if (book.rating !== undefined) el.createDiv({ text: ratingText(book.rating), cls: "voxcarrel-rating" });
     if (book.ownedAs.length > 0) el.createDiv({ text: `Owned as: ${book.ownedAs.join(", ")}`, cls: "voxcarrel-owned" });
     const open = el.createEl("button", { text: "Open in VoxCarrel", cls: "voxcarrel-open" });
     open.addEventListener("click", () => window.open(bookUrl(book.id)));
