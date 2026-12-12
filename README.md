@@ -74,9 +74,9 @@ The ribbon has a book icon that shows the card.
 
 ## Install
 
-Until the plugin is listed, install it by hand. Copy `main.js`, `manifest.json` and `styles.css` from the latest release into `<vault>/.obsidian/plugins/voxcarrel/`, then turn the plugin on under Settings, Community plugins.
+In Obsidian, open Settings, Community plugins, Browse, and search for VoxCarrel. Install it and turn it on. It is also on the web at https://community.obsidian.md/plugins/voxcarrel.
 
-Once it is listed, search for VoxCarrel in Community plugins.
+To install it by hand, copy `main.js`, `manifest.json` and `styles.css` from the latest release into `<vault>/.obsidian/plugins/voxcarrel/`, then turn the plugin on under Settings, Community plugins.
 
 ## Build from source
 
