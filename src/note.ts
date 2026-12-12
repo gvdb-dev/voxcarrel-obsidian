@@ -1,7 +1,8 @@
-/** The book id a note's frontmatter points at: a whole number above zero, or null. */
+/** The book id a note's frontmatter points at: a whole number above zero, or the same written as text ("12"), or null. */
 export function bookIdOf(frontmatter: unknown): number | null {
   if (typeof frontmatter !== "object" || frontmatter === null || Array.isArray(frontmatter)) return null;
-  const id = (frontmatter as Record<string, unknown>).voxcarrel_book;
+  const kept = (frontmatter as Record<string, unknown>).voxcarrel_book;
+  const id = typeof kept === "string" && /^\s*[0-9]{1,15}\s*$/.test(kept) ? Number(kept.trim()) : kept;
   return typeof id === "number" && Number.isSafeInteger(id) && id > 0 ? id : null;
 }
 

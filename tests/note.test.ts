@@ -8,8 +8,13 @@ describe("bookIdOf", () => {
   it("takes 12.0, which is 12", () => {
     expect(bookIdOf({ voxcarrel_book: 12.0 })).toBe(12);
   });
+  it("takes digits typed as text", () => {
+    expect(bookIdOf({ voxcarrel_book: "12" })).toBe(12);
+    expect(bookIdOf({ voxcarrel_book: " 12 " })).toBe(12);
+    expect(bookIdOf({ voxcarrel_book: "007" })).toBe(7);
+  });
   it("gives null for anything else", () => {
-    for (const v of ["12", "abc", [12], 1.5, 0, -3, null, undefined, NaN, Infinity, true, Number.MAX_SAFE_INTEGER + 1]) {
+    for (const v of ["", "0", "-3", "1.5", "12a", "1e3", "0x10", "9999999999999999", "abc", [12], 1.5, 0, -3, null, undefined, NaN, Infinity, true, Number.MAX_SAFE_INTEGER + 1]) {
       expect(bookIdOf({ voxcarrel_book: v })).toBeNull();
     }
     expect(bookIdOf({})).toBeNull();

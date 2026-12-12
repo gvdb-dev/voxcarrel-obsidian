@@ -33,7 +33,7 @@ describe("cardState", () => {
   it("unlinked when the note has no book, and the library is not asked", async () => {
     const f = fake({});
     expect(await cardState(ok, f.lib, {})).toEqual({ kind: "unlinked" });
-    expect(await cardState(ok, f.lib, { voxcarrel_book: "12" })).toEqual({ kind: "unlinked" });
+    expect(await cardState(ok, f.lib, { voxcarrel_book: "twelve" })).toEqual({ kind: "unlinked" });
     expect(f.s).not.toHaveBeenCalled();
     expect(f.b).not.toHaveBeenCalled();
   });
