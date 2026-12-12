@@ -4,6 +4,8 @@ A side panel that shows the book a note is about, read from your VoxCarrel libra
 
 VoxCarrel is a library manager for audiobooks, ebooks and comics, at https://voxcarrel.com. This plugin is a companion to the app. It does not work without it.
 
+![The book card beside a note in Obsidian](docs/card.png)
+
 ## What it does
 
 Free, with the free app:
