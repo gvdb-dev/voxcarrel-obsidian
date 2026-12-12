@@ -1,6 +1,6 @@
 {
   "name": "voxcarrel-obsidian",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "license": "MIT",
   "description": "Shows the book a note is about from your VoxCarrel library.",
@@ -12,7 +12,6 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
-    "builtin-modules": "^5.5.0",
     "esbuild": "^0.28.2",
     "obsidian": "^1.16.0",
     "typescript": "^7.0.2",

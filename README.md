@@ -27,7 +27,7 @@ Without Pro, the card shows one quiet line saying highlights and search need it,
 ## What it needs
 
 - VoxCarrel 1.0.2 or later for Mac. It is free, from https://voxcarrel.com. Use the official download: an app built from source does not register the `voxcarrel://` link that the plugin uses to open books.
-- Obsidian 1.5.0 or later, on a Mac. The plugin is desktop only.
+- Obsidian 1.7.2 or later, on a Mac. The plugin is desktop only.
 
 ## What it does outside your vault
 

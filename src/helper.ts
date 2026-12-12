@@ -17,7 +17,7 @@ export type HelperSpec = string | { file: string; args: string[] };
 const ONCE_TIMEOUT_MS = 5000;
 const CALL_TIMEOUT_MS = 15000;
 const PROTOCOL_VERSION = "2025-06-18";
-const CLIENT_VERSION = "0.1.0";
+const CLIENT_VERSION = "0.1.1";
 
 function split(helper: HelperSpec, args: string[]): { file: string; args: string[] } {
   return typeof helper === "string"
@@ -50,10 +50,10 @@ export function once(helper: HelperSpec, args: string[], timeoutMs = ONCE_TIMEOU
     const finish = (fn: () => void) => {
       if (settled) return;
       settled = true;
-      clearTimeout(timer);
+      window.clearTimeout(timer);
       fn();
     };
-    const timer = setTimeout(() => {
+    const timer = window.setTimeout(() => {
       timedOut = true;
       child.kill("SIGKILL");
     }, timeoutMs);
@@ -164,7 +164,7 @@ class Live {
   private handle(line: string): void {
     let msg: { id?: unknown; result?: unknown; error?: { message?: unknown } };
     try {
-      msg = JSON.parse(line);
+      msg = JSON.parse(line) as typeof msg;
     } catch {
       this.fail(new HelperError("The VoxCarrel helper gave an answer that could not be read.", "nonsense"));
       return;
@@ -219,9 +219,9 @@ export class Session {
       this.live = made;
     }
     const current = live;
-    let timer: ReturnType<typeof setTimeout> | undefined;
+    let timer: number | undefined;
     const timeout = new Promise<never>((_, reject) => {
-      timer = setTimeout(() => {
+      timer = window.setTimeout(() => {
         const err = new HelperError("The VoxCarrel helper took too long.", "timeout");
         current.fail(err);
         reject(err);
@@ -235,7 +235,7 @@ export class Session {
       work.catch(() => {});
       return unwrap(await Promise.race([work, timeout]));
     } finally {
-      clearTimeout(timer);
+      window.clearTimeout(timer);
     }
   }
 
@@ -248,7 +248,8 @@ export class Session {
 
 function unwrap(result: unknown): unknown {
   const r = result as { content?: unknown; isError?: unknown } | null;
-  const first = Array.isArray(r?.content) ? (r!.content[0] as { type?: unknown; text?: unknown } | undefined) : undefined;
+  const content: unknown = r?.content;
+  const first = Array.isArray(content) ? (content[0] as { type?: unknown; text?: unknown } | undefined) : undefined;
   if (!r || typeof first?.text !== "string") {
     throw new HelperError("The VoxCarrel helper gave an answer that could not be read.", "nonsense");
   }
